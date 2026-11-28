@@ -1,8 +1,11 @@
 from random import randint
+from typing import ClassVar
+
 import requests
 
+
 class Pokemon:
-    pokemons = {}
+    pokemons:ClassVar[dict] = {}
     # Инициализация объекта (конструктор)
     def __init__(self, pokemon_trainer):
 
@@ -16,7 +19,13 @@ class Pokemon:
 
     # Метод для получения картинки покемона через API
     def get_img(self):
-        pass
+        url = f'https://pokeapi.co/api/v2/pokemon/{self.pokemon_number}'
+        response = requests.get(url)
+        if response.status_code == 200:
+            data = response.json()
+            return (data['sprites']['other']['official-artwork']['front_default'])
+        else:
+            return "https://http.cat/images/418.jpg"
     
     # Метод для получения имени покемона через API
     def get_name(self):
