@@ -1,8 +1,7 @@
-from random import randint, choice
+from random import choice, randint
 from typing import ClassVar
 
 import requests
-
 
 bonus = ['https://i.pinimg.com/originals/d7/dc/33/d7dc33f66deeae2669d3280874a7e2a8.jpg?nii=t', 'https://i.pinimg.com/736x/b7/95/2a/b7952ad78be10e4c8e2eadf6ed37b36f.jpg', 'https://avatars.mds.yandex.net/i?id=98c5070c6531d3907233b9097118e7e7_l-8236365-images-thumbs&n=13', 'https://masterpiecer-images.s3.yandex.net/1d2154f52b0011ee9e70522415d39c57:upscaled', 'https://i.pinimg.com/originals/b2/b2/3d/b2b23dfbfcac07641c2ca85ae3c3da48.jpg', 'https://i.pinimg.com/736x/f5/b9/a1/f5b9a1c00be7ead0a2fb5f3a7756f0d9.jpg']
 
@@ -17,14 +16,26 @@ class Pokemon:
         self.pokemon_number = randint(1,1000)
         self.img = self.get_img()
         self.name = self.get_name()
+        self.hp =  randint(100, 150)
+        self.power = randint(5, 20)
     
-        if self.pokemon_number < 11:
-            self.bonuss = choice(bonus)
-            self.bonus = self.get_bonus()
-        else:
-            self.bonuss = 'https://multiwork.org/wp-content/uploads/2025/01/unnamed-75.jpg'
-            self.bonus = self.get_bonus()
+        self.bonus = self.get_bonus()
         Pokemon.pokemons[pokemon_trainer] = self
+
+
+    def attack(self, enemy):
+        if isinstance(enemy, Wizard):
+            x = randint(1, 10)
+            if x <= 5:
+                return 'Покемон-волшебник применил щит. Атака была отвергнута!'
+        if enemy.hp > self.power:
+            enemy.hp -= self.power
+            return f"Сражение @{self.pokemon_trainer} с @{enemy.pokemon_trainer}"
+        else:
+            enemy.hp = 0
+            return f"Победа @{self.pokemon_trainer} над @{enemy.pokemon_trainer}! "
+
+
 
     # Метод для получения картинки покемона через API
     def get_img(self):
@@ -49,12 +60,52 @@ class Pokemon:
 
     # Метод класса для получения информации
     def info(self):
-        return f"Имя твоего покеомона: {self.name}"
+        if isinstance(self, Wizard):
+            return f"Имя твоего покеомона: {self.name}, у него {self.hp} жизней, у него сила атаки: {self.power}, класс: Волшебник🔮🪄"
+        elif isinstance(self, Fighter):
+            return f"Имя твоего покеомона: {self.name}, у него {self.hp} жизней, у него сила атаки: {self.power}, класс: Боец🥊"
+        else:
+            return f"Имя твоего покеомона: {self.name}, у него {self.hp} жизней, у него сила атаки: {self.power}, класс: Нету🤷"
 
     # Метод класса для получения картинки покемона
     def show_img(self):
         return self.img
 
     def get_bonus(self):
-        return self.bonuss
+        if self.pokemon_number < 11:
+            return choice(bonus)
+        else:
+            return 'https://multiwork.org/wp-content/uploads/2025/01/unnamed-75.jpg'
+            
 
+class Wizard(Pokemon):
+    pass
+
+
+class Fighter(Pokemon):
+    def attack(self, enemy):
+        x = randint(1, 10)
+        if x <= 4:
+            self.power *= 2
+            ctr = super().attack(enemy) + '. Была применена супер-атака! Сила увеличилась вдвое'
+            self.power = self.power // 2
+            return ctr
+        else: 
+            return super().attack(enemy)
+
+
+if __name__ == '__main__':
+    wizard = Wizard("username1")
+    fighter = Fighter("username2")
+    while wizard.hp > 0 and fighter.hp > 0:
+        print(wizard.info())
+        print()
+        print(fighter.info())
+        print()
+        print(fighter.attack(wizard))
+        print()
+        print(wizard.attack(fighter))
+        print()
+        print(wizard.info())
+        print()
+        print(fighter.info())
