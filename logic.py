@@ -10,15 +10,15 @@ bonus = ['https://i.pinimg.com/originals/d7/dc/33/d7dc33f66deeae2669d3280874a7e2
 class Pokemon:
     pokemons:ClassVar[dict] = {}
     # Инициализация объекта (конструктор)
-    def __init__(self, pokemon_trainer):
+    def __init__(self, pokemon_trainer, hp1, hp2, po1, po2):
 
         self.pokemon_trainer = pokemon_trainer   
         self.last_feed_time = datetime.now()
         self.pokemon_number = randint(1,1000)
         self.img = self.get_img()
         self.name = self.get_name()
-        self.hp =  randint(100, 150)
-        self.power = randint(5, 20)
+        self.hp =  randint(hp1, hp2)
+        self.power = randint(po1, po2)
     
         self.bonus = self.get_bonus()
         Pokemon.pokemons[pokemon_trainer] = self
@@ -34,7 +34,8 @@ class Pokemon:
             return f"Сражение @{self.pokemon_trainer} с @{enemy.pokemon_trainer}"
         else:
             enemy.hp = 0
-            return f"Победа @{self.pokemon_trainer} над @{enemy.pokemon_trainer}! "
+            self.hp = self.hp2
+            return f"Победа @{self.pokemon_trainer} над @{enemy.pokemon_trainer}! Теперь у покемона {self.pokemon_trainer} полные hp - {self.hp}!"
 
     def feed(self, feed_interval = 20, hp_increase = 10 ):
         current_time = datetime.now()  
