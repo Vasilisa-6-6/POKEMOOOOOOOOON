@@ -39,12 +39,28 @@ def info(message):
         return bot.send_message(message.chat.id, "У тебя ещё нет покемона")
     
 
+@bot.message_handler(commands=["attack"])
+def attack(message):
+    if message.reply_to_message:
+        if message.from_user.username in Pokemon.pokemons:
+            if message.reply_to_messaage.from_user_username in Pokemon.pokemons:
+                pokemon = Pokemon.pokemons[message.from_user.username]
+                enemy_pokemon = Pokemon.pokemons[message.reply_to_message.from_user_username]
+                bot.send_message(message.chat.id, pokemon.attack(enemy_pokemon))
+            else:
+                bot.send_message(message.chat.id, "У того, с кем ты хочешь сразиться нет покемона")
+        else:
+            return bot.send_message(message.chat.id, "У тебя ещё нет покемона")
+    else:
+        bot.send_message(message.chat.id, "Эта команда должна быть отправленна в ответ на того, с кем ты хочешь сразиться")
+
+
 @bot.message_handler(commands=["feed"])
 def feed(message):
     if message.from_user.username in Pokemon.pokemons:
         pokemon = Pokemon.pokemons[message.from_user.username]
-        bot.send_message(message.chat.id, 'Здоровье пополнено!')
-        bot.send_message(message.chat.id, "Текущее здоровье:", pokemon.hp)
+        
+        bot.send_message(message.chat.id, pokemon.feed())
     else:
         return bot.send_message(message.chat.id, "У тебя ещё нет покемона")
 
